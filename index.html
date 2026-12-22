@@ -159,6 +159,19 @@ dialog .row{margin-bottom:12px}
  .note{font-size:.87rem}
 }
 @media(max-width:355px){#calendar .btn{padding:0 6px}#calendar .square{width:27px}h2{font-size:1rem}.legend{font-size:.75rem}.pair{gap:6px}.field{font-size:.81rem}dialog{padding:18px}}
+
+.excel{display:inline-flex;align-items:center;gap:7px;color:#175e4b;text-decoration:none;font-weight:600;font-size:.92rem;min-height:40px;padding:0 11px;border-radius:10px}
+.excel:hover{background:#edf4f1}
+.excel:focus-visible{outline:3px solid #218bca}
+@media(max-width:620px){
+.excel{padding:0 2px;font-size:.87rem;gap:4px}
+.excel svg{width:16px}
+.layout{display:flex;flex-direction:column;gap:0}
+.layout>div:first-child{display:contents}
+#privacy{order:3}
+#calendar,aside{width:100%}
+}
+@media(max-width:370px){.excel svg,.top #openShare svg{display:none}.top .tool{gap:4px}}
 </style>
 </head>
 <body>
@@ -171,7 +184,7 @@ dialog .row{margin-bottom:12px}
 </defs></svg>
 <header><div class="wrap top">
 <div class="brand"><svg viewBox="0 0 24 24" class="logo" aria-hidden="true"><rect x="2" y="4" width="20" height="18" rx="4"/><path d="M7 2v5m10-5v5M2 10h20m-14 5 3 3 5-5"/></svg>ShiftPay</div>
-<div class="tool"><button class="btn" id="openSettings" aria-label="Pay settings"><svg><use href="#tune"/></svg><span>Pay settings</span></button>
+<div class="tool"><a class="excel" href="Weekly-Pay-Calendar.xlsx" download aria-label="Download a blank Excel calendar" title="Download a blank Excel calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Excel</a><button class="btn" id="openSettings" aria-label="Pay settings"><svg><use href="#tune"/></svg><span>Pay settings</span></button>
 <button class="btn primary" id="openShare"><svg><use href="#linkIcon"/></svg>Share</button></div>
 </div></header>
 <main class="wrap">
