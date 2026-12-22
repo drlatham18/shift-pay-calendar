@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f7f6">
+<meta name="robots" content="noindex,nofollow">
+<title>ShiftPay · Weekly pay calendar</title>
+<style>
+:root{--fg:#122e29;--dim:#536b67;--teal:#087458;--mint:#e6f6ed;--rule:#dce6e2;--bg:#f5f7f6;--white:#fff;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--fg);background:var(--bg);font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}
+body,h1,h2,p,dl,dd{margin:0}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;touch-action:manipulation;transition:background .14s,color .14s;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;padding:0}
+button:focus-visible,input:focus-visible{outline:3px solid #218bca;outline-offset:2px;z-index:1}
+button:disabled{opacity:.45;cursor:default}
+button:hover:not(:disabled){background-color:#edf4f1}
+svg{display:block;width:19px;height:19px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none;flex-shrink:0}
+[hidden]{display:none!important}
+.wrap{width:min(1190px,93%);margin:auto}
+header{background:white;border-bottom:1px solid var(--rule)}
+.top,.tool,.heading,.row,.pair{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.top{height:78px}
+.brand{display:flex;align-items:center;gap:10px;font-size:1.52rem;font-weight:760;letter-spacing:-1px}
+.logo{background:#076f54;color:white;border-radius:12px;padding:8px;width:40px;height:40px}
+.btn,.square{border-radius:10px;border:1px solid #ccd9d3;min-height:42px;font-size:.92rem;font-weight:600;padding:0 16px;background:white}
+.square{padding:0;width:42px}
+.primary{color:white;background:var(--teal);border-color:var(--teal)}
+.primary:hover:not(:disabled){background:#055641}
+main{padding:34px 0 26px}
+.heading{margin-bottom:23px}
+h1,h2{letter-spacing:-.035em;line-height:1.2}
+h1{font-size:clamp(1.6rem,3vw,2.05rem);font-weight:720}
+.sub,.small{color:var(--dim);font-size:.93rem}
+.sub{margin-top:7px;font-size:1rem}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 339px;gap:24px;align-items:start}
+.panel{background:white;border:1px solid var(--rule);border-radius:20px;box-shadow:0 3px 8px #0c3c2e04;overflow:hidden}
+#calendar{padding:20px 20px 16px;min-width:0}
+#calendar .heading{margin-bottom:14px;padding:0 1px}
+h2{font-size:1.42rem}
+#calendar .tool{gap:6px}
+#calendar .btn,#calendar .square{min-height:37px}
+#calendar .square{width:37px}
+#calendar .btn{margin-right:4px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) minmax(98px,1.2fr);border-top:1px solid var(--rule)}
+.week.active{background:#f0f8f4;box-shadow:inset 3px 0 #09936b}
+.days{border:0;color:var(--dim);text-align:left;font-weight:600;font-size:.88rem}
+.days div{padding:8px 0 10px 11px}
+.days div:last-child{text-align:right;padding-right:9px}
+.day,.weekTotal{position:relative;min-width:0;min-height:clamp(89px,8.45vw,107px);align-items:flex-start;justify-content:flex-start;flex-direction:column;font-size:.94rem;font-weight:540;padding:7px;gap:5px;border-right:1px solid #eaf0ed}
+.day:hover:not(:disabled){background:#e5f3eb}
+.date{display:grid;place-items:center;min-width:28px;height:28px;border-radius:50%}
+.outside .date{color:#83968e}
+.today .date{background:#0a7559;color:white;font-weight:650}
+.scheduled .date{font-weight:700}
+.tag{background:#d3f2df;color:#075b3f;display:flex;align-items:center;justify-content:center;white-space:nowrap;font-size:.86rem;font-weight:650;padding:4px 0;border-radius:6px;width:100%}
+.premium .tag{color:#fff;background:#087657}
+.pay{font-size:.8rem;color:#405d55;letter-spacing:-.03em;align-self:center}
+.incentive:after{content:'';width:7px;height:7px;background:#dc8225;border-radius:50%;position:absolute;right:9px;top:15px}
+.weekTotal{border:0;background:#f7f9f8;text-align:right;align-items:flex-end;justify-content:center;font-size:.96rem;letter-spacing:-.02em;font-weight:650;gap:2px}
+.weekTotal small{font-weight:400;font-size:.83rem;color:var(--dim)}
+.active .weekTotal{background:#e2f2e9;color:#07583f}
+.legend{border-top:1px solid var(--rule);display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:16px 0 0;font-size:.86rem;color:var(--dim)}
+.legend span{display:flex;align-items:center;gap:7px}
+.key{width:12px;height:12px;border-radius:4px;display:inline-block;background:#d3f2df}
+.key.green{background:#087657}
+.key.orange{background:#dc8225;border-radius:50%;width:8px;height:8px}
+.summary{background:#0b493d;color:#fff;padding:21px 23px 23px;position:relative;isolation:isolate;overflow:hidden}
+.waves{position:absolute;width:224px;height:215px;right:-58px;bottom:-53px;z-index:-1;opacity:.28;stroke:#81e1bd;stroke-width:1}
+.summary .row{font-weight:600;gap:0}
+.summary button{color:white;width:32px;height:32px;border-radius:9px;background:#ffffff12}
+.summary button:hover{background:#ffffff30}
+.summary .tool{gap:5px}
+.eyebrow{font-size:.92rem;color:#c6eadd;display:block;margin:19px 0 0}
+#gross{font-size:clamp(2.1rem,3.6vw,2.72rem);font-weight:690;line-height:1.3;letter-spacing:-.04em;overflow-wrap:anywhere}
+.net{display:flex;align-items:baseline;gap:6px;margin-top:6px;font-size:.94rem;color:#daf4e9}
+.net strong{font-size:1.18rem;color:white}
+.detail{padding:21px 23px}
+.percent{background:#fbfdfc;border:1px solid #c8d8d1;display:flex;align-items:center;gap:5px;border-radius:9px;padding-right:10px}
+.percent input{background:none;width:65px;text-align:right;padding:7px 0;border:none;appearance:textfield;-moz-appearance:textfield}
+input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.detail .row,.line{font-size:.935rem}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0;padding-top:17px;border-top:1px solid var(--rule)}
+.metrics dt{font-size:.87rem;color:var(--dim)}
+.metrics dd{font-size:1.48rem;font-weight:650;letter-spacing:-.03em}
+h3{font-size:1.03rem;letter-spacing:-.02em;margin:0 0 10px}
+.breakdown{padding:17px 0;border-block:1px solid var(--rule)}
+.line{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:5px 0}
+.line dt{color:var(--dim)}
+.line dd{font-weight:550}
+.reset{color:var(--dim);font-size:.91rem;border-radius:8px;min-height:38px;padding:0 9px;margin:12px 0 -5px -9px}
+.reset svg{width:16px}
+.note{display:flex;gap:8px;align-items:flex-start;margin:16px 3px 0;font-size:.91rem;color:var(--dim)}
+.note svg{width:17px;margin-top:1px}
+#privacy{font-size:.86rem}
+dialog{color:var(--fg);border:none;border-radius:21px;box-shadow:0 25px 70px #06282129;padding:25px;width:min(435px,94vw);max-height:92dvh}
+dialog::backdrop{background:#081e1b70}
+dialog .row{margin-bottom:12px}
+.close{border:0;background:#f1f5f2;border-radius:50%;min-width:34px;min-height:34px}
+.field{display:flex;flex-direction:column;align-items:stretch;gap:5px;min-width:0;margin-top:15px;font-weight:600;font-size:.91rem;flex:1}
+.field input,.link{border:1px solid #becfc7;border-radius:10px;padding:11px 12px;min-width:0;width:100%;font-size:1rem;display:block;appearance:none;background:white;color:var(--fg);font-weight:450}
+.link{margin:14px 0 0}
+.actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:22px}
+.actions .btn{min-height:46px}
+.remove{background:#fff2ed;color:#aa331a;border-color:transparent}
+.actions .primary{flex:1}
+#clear .remove{background:#a7311a;color:white}
+#clear .remove:hover{background:#842615}
+.editorPay{color:var(--teal);background:#edf7f1;padding:12px;border-radius:10px;margin-top:17px;font-weight:600}
+#snack{position:fixed;left:50%;transform:translateX(-50%);bottom:max(env(safe-area-inset-bottom),20px);background:#10382f;color:white;box-shadow:0 4px 25px #1235;border-radius:13px;font-size:.94rem;display:flex;align-items:center;gap:22px;width:max-content;max-width:94%;padding:12px 18px;z-index:4}
+#snack button{color:#99f0c6;background:none;padding:4px}
+@media(max-width:1060px){
+ .layout{grid-template-columns:minmax(0,1fr) 298px;gap:16px}
+ .week{grid-template-columns:repeat(7,minmax(0,1fr)) 93px}
+ .day{padding:5px 3px;min-height:92px;gap:3px}
+ #calendar{padding:16px 12px}.weekTotal{font-size:.85rem;padding:4px}
+ .summary,.detail{padding:18px}.pay{font-size:.78rem}
+}
+@media(max-width:900px){
+ .layout{display:block}.wrap{width:min(710px,94%)}
+ aside{margin-top:16px}.summary{padding:16px 20px}
+ .eyebrow{margin-top:5px}.detail{padding:18px 20px}
+ #gross{font-size:2.2rem}.metrics{margin:15px 0}
+ .top{height:65px}main{padding-top:22px}
+ .day{min-height:82px;gap:2px}.heading{margin-bottom:16px}
+}
+@media(max-width:620px){
+ .brand{font-size:1.26rem;gap:7px}.logo{width:34px;height:34px;padding:7px;border-radius:10px}
+ .top .tool{gap:8px}.top .btn{min-height:38px;font-size:.88rem;padding:0 11px}
+ .top .btn svg{width:17px}.top #openSettings span{display:none}
+ .top #openSettings{border:0;background:transparent;width:38px;padding:0}
+ .top #openSettings svg{width:21px;height:21px}
+ h1{font-size:1.47rem}.sub{font-size:.93rem;line-height:1.4;margin-top:5px}
+ .panel{border-radius:16px}
+ #calendar{padding:11px 8px 12px}
+ #calendar .heading{margin-bottom:5px;gap:4px;padding:0 3px}
+ #calendar .tool{gap:3px}
+ #calendar .btn{min-height:34px;font-size:.85rem;padding:0 10px;margin-right:3px}
+ #calendar .square{width:32px;min-height:36px;border:none}
+ h2{font-size:1.12rem}
+ .week{grid-template-columns:repeat(7,minmax(0,1fr))}
+ .days div{font-size:.82rem;text-align:center;padding:5px 0 7px}
+ .weekTotal,.days div:last-child,.pay{display:none}
+ .day{align-items:center;height:56px;min-height:0;padding:3px 2px;gap:1px}
+ .day:nth-child(7){border-right:0}
+ .date{font-size:.91rem;min-width:25px;height:25px}
+ .incentive:after{width:6px;height:6px;top:4px;right:3px}
+ .tag{padding:0;max-width:54px;line-height:20px;font-size:.77rem}
+ .legend{font-size:.8rem;padding-top:10px;justify-content:space-around;gap:5px}
+ .legend span{gap:5px}.key{width:10px;height:10px}
+ .summary{display:grid;grid-template-columns:1fr 1fr;gap:1px 12px;padding:12px 16px 16px}
+ .summary .row{grid-column:1/3;margin-bottom:6px}
+ .summary .eyebrow{margin:0;grid-row:2;font-size:.86rem}
+ .summary .net{display:contents}
+ .net span{grid-area:2/2;font-size:.86rem;color:#c6eadd}
+ #gross,.net strong{font-size:clamp(1.15rem,5.9vw,1.9rem);font-weight:650;line-height:1.4;letter-spacing:-.035em;overflow-wrap:anywhere}
+ .detail{padding:14px 16px 18px}
+ #snack{font-size:.87rem;bottom:max(10px,env(safe-area-inset-bottom))}
+ .note{font-size:.87rem}
+}
+@media(max-width:355px){#calendar .btn{padding:0 6px}#calendar .square{width:27px}h2{font-size:1rem}.legend{font-size:.75rem}.pair{gap:6px}.field{font-size:.81rem}dialog{padding:18px}}
+</style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+<symbol id="prev" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="tune" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></symbol>
+<symbol id="linkIcon" viewBox="0 0 24 24"><path d="m9 15 6-6m-2.5-3.5L15 3a4.3 4.3 0 0 1 6 6l-4 4a4.3 4.3 0 0 1-6 0m.5 5.5L9 21a4.3 4.3 0 0 1-6-6l4-4a4.3 4.3 0 0 1 6 0"/></symbol>
+</defs></svg>
+<header><div class="wrap top">
+<div class="brand"><svg viewBox="0 0 24 24" class="logo" aria-hidden="true"><rect x="2" y="4" width="20" height="18" rx="4"/><path d="M7 2v5m10-5v5M2 10h20m-14 5 3 3 5-5"/></svg>ShiftPay</div>
+<div class="tool"><button class="btn" id="openSettings" aria-label="Pay settings"><svg><use href="#tune"/></svg><span>Pay settings</span></button>
+<button class="btn primary" id="openShare"><svg><use href="#linkIcon"/></svg>Share</button></div>
+</div></header>
+<main class="wrap">
+<div class="heading"><div><h1>Weekly pay calculator</h1><p class="sub">Tap a date to add a 12-hour shift. Tap it again to edit hours or add incentives.</p></div></div>
+<div class="layout">
+<div>
+<section class="panel" id="calendar" aria-labelledby="monthTitle">
+<div class="heading"><h2 id="monthTitle" aria-live="polite"></h2><div class="tool">
+<button id="today" class="btn">Today</button><button class="square" id="prevMonth" aria-label="Previous month"><svg><use href="#prev"/></svg></button>
+<button class="square" id="nextMonth" aria-label="Next month"><svg><use href="#next"/></svg></button></div></div>
+<div class="days week" aria-hidden="true"><div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Gross pay</div></div>
+<div id="grid"></div>
+<div class="legend"><span><i class="key"></i>Base pay</span><span><i class="key green"></i><b id="premiumKey" style="font-weight:inherit"></b></span><span><i class="key orange"></i>Incentive</span></div>
+</section>
+<p class="note" id="privacy"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg><span id="saved">Your entries stay in this browser. The shared link opens a blank calendar for each new visitor.</span></p>
+</div>
+<aside aria-label="Selected week">
+<div class="panel">
+<div class="summary">
+<svg class="waves" viewBox="0 0 230 210" aria-hidden="true"><path d="M 2 223 C 144 175 48 79 250 16"/><path d="M 8 223 C 147 170 56 76 250 21"/><path d="M 14 223 C 150 165 64 73 250 26"/><path d="M 20 223 C 153 160 72 70 250 31"/><path d="M 26 223 C 156 155 80 67 250 36"/><path d="M 32 223 C 159 150 88 64 250 41"/><path d="M 38 223 C 162 145 96 61 250 46"/><path d="M 44 223 C 165 140 104 58 250 51"/><path d="M 50 223 C 168 135 112 55 250 56"/><path d="M 56 223 C 171 130 120 52 250 61"/><path d="M 62 223 C 174 125 128 49 250 66"/><path d="M 68 223 C 177 120 136 46 250 71"/><path d="M 74 223 C 180 115 144 43 250 76"/><path d="M 80 223 C 183 110 152 40 250 81"/><path d="M 86 223 C 186 105 160 37 250 86"/><path d="M 92 223 C 189 100 168 34 250 91"/><path d="M 98 223 C 192 95 176 31 250 96"/></svg>
+<div class="row"><span id="weekTitle"></span><div class="tool"><button id="prevWeek" aria-label="Previous week"><svg><use href="#prev"/></svg></button><button id="nextWeek" aria-label="Next week"><svg><use href="#next"/></svg></button></div></div>
+<span class="eyebrow">Weekly gross pay</span><div id="gross" aria-live="polite"></div>
+<div class="net"><strong id="net" aria-live="polite"></strong><span>Est. take-home</span></div>
+</div>
+<div class="detail">
+<div class="row"><label for="keep">Take-home percentage</label><div class="percent"><input id="keep" type="number" inputmode="decimal" min="0" max="100" step="any" aria-describedby="tipPercent"><span>%</span></div></div>
+<p id="tipPercent" class="small" hidden>Enter the percentage of gross pay you keep, from 0 to 100.</p>
+<dl class="metrics"><div><dt>Shifts</dt><dd id="shifts"></dd></div><div><dt>Hours</dt><dd id="hours"></dd></div><div><dt>OT hours</dt><dd id="ot"></dd></div></dl>
+<section class="breakdown"><h3>Pay breakdown</h3>
+<dl><div class="line"><dt>Base pay, all hours</dt><dd id="base"></dd></div>
+<div class="line"><dt>Shift premium</dt><dd id="premium"></dd></div>
+<div class="line"><dt>Overtime extra</dt><dd id="overtime"></dd></div>
+<div class="line"><dt>Incentives</dt><dd id="bonus"></dd></div></dl></section>
+<button class="reset" id="clearWeek"><svg viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>Clear week</button>
+</div>
+</div>
+<p class="note" id="rule"></p>
+</aside>
+</div></main>
+<dialog id="edit" aria-labelledby="shiftTitle">
+<form id="shiftForm"><div class="row"><h2 id="shiftTitle"></h2><button type="button" class="close" data-close aria-label="Close"><svg><use href="#x"/></svg></button></div>
+<p class="small" id="titleInfo"></p>
+<label class="field">Hours worked<input id="work" type="number" min="0" max="24" step=".01" inputmode="decimal" required></label>
+<div class="pair"><label class="field">Extra per hour ($)<input type="number" id="extra" placeholder="0.00" min="0" max="100000" step=".01" inputmode="decimal"></label>
+<label class="field">Flat bonus ($)<input id="flat" type="number" placeholder="0.00" min="0" max="1000000" step=".01" inputmode="decimal"></label></div>
+<p class="editorPay" id="dayPay" aria-live="polite"></p>
+<div class="actions"><button class="btn remove" id="remove" type="button">Remove shift</button><button class="btn primary">Save shift</button></div></form>
+</dialog>
+<dialog id="settings" aria-labelledby="settingTitle"><form id="rateForm">
+<div class="row"><h2 id="settingTitle">Pay settings</h2><button type="button" class="close" data-close aria-label="Close"><svg><use href="#x"/></svg></button></div>
+<p class="small">Weeks run Sunday through Saturday. Each day with hours counts as one shift.</p>
+<div class="pair"><label class="field">Base rate ($/hr)<input id="rate" type="number" required min="0" max="10000" step=".01" inputmode="decimal"></label><label class="field">Premium ($/hr)<input id="add" type="number" required min="0" max="10000" step=".01" inputmode="decimal"></label></div>
+<div class="pair"><label class="field">OT after (hours)<input id="limit" required type="number" inputmode="decimal" min="0" max="168" step=".01"></label><label class="field">OT multiplier<input type="number" required id="mult" inputmode="decimal" min="1" max="10" step=".01"></label></div>
+<label class="field">Premium rule changes on<input id="cut" type="date" required min="1900-01-01" max="9999-12-31"></label>
+<p style="margin-top:18px;font-size:.95rem;font-weight:650">First shift that earns the premium</p>
+<div class="pair"><label class="field">Before that date<input type="number" id="before" required min="1" max="7" step="1" inputmode="numeric"></label><label class="field">On or after<input type="number" id="after" required min="1" max="7" step="1" inputmode="numeric"></label></div>
+<p class="small" style="margin-top:15px">Overtime multiplies base pay only. Premiums and incentives are added afterward. Changes apply to all weeks on this device.</p>
+<div class="actions"><button type="button" class="btn" id="defaults">Use defaults</button><button class="btn primary">Save settings</button></div>
+</form></dialog>
+<dialog id="share" aria-labelledby="shareTitle"><div class="row"><h2 id="shareTitle">Share calculator</h2><button class="close" data-close aria-label="Close"><svg><use href="#x"/></svg></button></div>
+<p class="small">Anyone with this link can use the calculator. Your hours, incentives and custom settings stay on this device.</p>
+<input id="url" class="link" aria-label="Calculator link" readonly><div class="actions"><button class="btn" id="native" hidden>Share…</button><button class="btn primary" id="copy">Copy link</button></div></dialog>
+<dialog id="clear" aria-labelledby="clearTitle"><div class="row"><h2 id="clearTitle">Clear this week?</h2></div><p id="clearText"></p>
+<div class="actions"><button class="btn" data-close>Cancel</button><button class="btn remove" id="confirmClear">Clear week</button></div></dialog>
+<div id="snack" role="status" hidden><span id="notice"></span><button id="undo">Undo</button></div>
+<script>
+'use strict';
+const defaults={rate:38.4,add:20,limit:40,mult:1.5,cut:'2027-01-04',before:2,after:3};
+const dateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+const dateFor=s=>new Date(s+'T12:00:00');
+const plus=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,12);
+const sunday=d=>plus(d,-d.getDay());
+const first=d=>new Date(d.getFullYear(),d.getMonth(),1,12);
+const fmt=(d,opts)=>d.toLocaleDateString('en-US',opts);
+const friendly=d=>fmt(d,{weekday:'long',month:'short',day:'numeric'});
+const short=d=>fmt(d,{month:'short',day:'numeric'});
+const monthLabel=d=>fmt(d,{month:'long',year:'numeric'});
+const title=d=>{const end=plus(d,6);return short(d)+(d.getFullYear()!==end.getFullYear()?', '+d.getFullYear():'')+' – '+(end.getMonth()===d.getMonth()?end.getDate():short(end))+', '+end.getFullYear()};
+const usd=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}),money=n=>usd.format(n);
+const quantity=n=>Number(n.toFixed(2)),cash=n=>Math.round((n+1e-9)*100)/100;
+function calc(start,entries,config){
+ const total={hours:0,ot:0,base:0,premium:0,bonus:0,overtime:0,gross:0,shifts:0,days:[]};
+ for(let i=0;i<7;i++){
+   const date=plus(start,i),key=dateKey(date),e=entries[key],hours=e?.hours||0;
+   if(hours>0)total.shifts++;
+   const qualifies=hours>0 && total.shifts>=(key<config.cut?config.before:config.after);
+   const ot=quantity(Math.min(hours,Math.max(0,total.hours+hours-config.limit)));
+   const base=hours*config.rate,premium=qualifies?config.add*hours:0;
+   const bonus=hours>0?hours*(e.extra||0)+(e.flat||0):0;
+   const overtime=ot*config.rate*(config.mult-1);
+   const day={date,key,hours,ot,base,premium,bonus,overtime,gross:base+premium+bonus+overtime,number:total.shifts};
+   total.days.push(day);
+   for(const k of ['hours','ot','base','premium','bonus','overtime','gross'])total[k]+=day[k];
+   total.hours=quantity(total.hours);total.ot=quantity(total.ot);
+ }
+ return total;
+}
+const $=id=>document.getElementById(id);
+const write=(id,t)=>$(id).textContent=t;
+const storeKey='shiftpay.calendar.v1';
+let data={entries:{},settings:{...defaults},keep:75};
+try{const saved=JSON.parse(localStorage.getItem(storeKey));if(saved&&saved.entries&&saved.settings)data={...data,...saved}}catch{}
+function save(){
+ try{localStorage.setItem(storeKey,JSON.stringify(data))}catch{write('saved','Storage is unavailable. Entries will be lost when you close the page.')}
+}
+let now=plus(new Date(),0),month=first(now),selected=sunday(now),editKey='',totals;
+let undoAction,noticeTimer;
+function notify(msg,undo){
+ clearTimeout(noticeTimer);write('notice',msg);undoAction=undo;$('undo').hidden=!undo;$('snack').hidden=false;
+ noticeTimer=setTimeout(()=>{$('snack').hidden=true;undoAction=null},3500)
+}
+$('undo').onclick=()=>{if(undoAction)undoAction();undoAction=null;$('snack').hidden=true;save();render()};
+function updateNet(){
+ const el=$('keep'),v=el.valueAsNumber,valid=Number.isFinite(v)&&el.validity.valid;
+ $('tipPercent').hidden=valid||(!el.value&&!el.validity.badInput);
+ write('net',valid?money(cash(totals.gross*v/100)):'—');
+ if(valid||(!el.value&&!el.validity.badInput)){data.keep=valid?v:null;save()}
+}
+$('keep').value=data.keep??'';$('keep').oninput=updateNet;
+function render(){
+ const c=data.settings;
+ totals=calc(selected,data.entries,c);
+ write('monthTitle',monthLabel(month));write('weekTitle',title(selected));
+ for(const k of ['gross','base','premium','overtime','bonus'])write(k,money(cash(totals[k])));
+ for(const k of ['hours','ot','shifts'])write(k,totals[k]);
+ updateNet();
+ $('clearWeek').disabled=!totals.shifts;
+ write('premiumKey','+$'+c.add+'/hr');
+ const limit=selected.getTime()<dateFor(c.cut).getTime() && plus(selected,6)<dateFor(c.cut)?c.before:c.after;
+ write('rule',money(c.rate)+'/hr base. Shift '+limit+' and later earn an extra $'+c.add+'/hr. After '+c.limit+' hours, overtime pays '+money(c.rate*c.mult)+'/hr plus any premium and incentives.');
+ const grid=$('grid');grid.replaceChildren();
+ const last=new Date(month.getFullYear(),month.getMonth()+1,0,12);
+ for(let start=sunday(month);start<=last;start=plus(start,7)){
+   const active=dateKey(start)===dateKey(selected),w=active?totals:calc(start,data.entries,c);
+   const row=document.createElement('div');row.className='week'+(active?' active':'');row.setAttribute('role','group');row.setAttribute('aria-label','Week of '+short(start));
+   for(const d of w.days){
+     const cell=document.createElement('button');
+     cell.className='day'+(d.date.getMonth()!==month.getMonth()?' outside':'')+(d.key===dateKey(now)?' today':'')+(d.hours?' scheduled':'')+(d.premium?' premium':'')+(d.bonus?' incentive':'');
+     cell.dataset.key=d.key;cell.id='day-'+d.key;
+     if(d.key===dateKey(now))cell.setAttribute('aria-current','date');
+     cell.setAttribute('aria-label',friendly(d.date)+(d.hours?', edit '+d.hours+' hours, '+money(cash(d.gross))+' gross':', add 12-hour shift'));
+     const num=document.createElement('span');num.className='date';num.textContent=d.date.getDate();cell.append(num);
+     if(d.hours){const tag=document.createElement('span'),price=document.createElement('span');tag.className='tag';tag.textContent=d.hours+'h';price.className='pay';price.textContent=money(cash(d.gross));cell.append(tag,price)}
+     row.append(cell)
+   }
+   const subtotal=document.createElement('button');subtotal.className='weekTotal';subtotal.dataset.start=dateKey(start);
+   subtotal.setAttribute('aria-pressed',String(active));subtotal.setAttribute('aria-label','View week of '+short(start)+', '+money(cash(w.gross)));
+   subtotal.textContent=w.shifts?money(cash(w.gross)):'—';
+   if(w.shifts){const h=document.createElement('small');h.textContent=w.hours+' hrs';subtotal.append(h)}
+   row.append(subtotal);grid.append(row)
+ }
+}
+function moveMonth(n){
+ const target=new Date(month.getFullYear(),month.getMonth()+n,1,12);
+ month=target;selected=sunday(month.getTime()===first(now).getTime()?now:month);render()
+}
+function moveWeek(n){
+ selected=plus(selected,n*7);
+ if(plus(selected,6)<month||selected>=new Date(month.getFullYear(),month.getMonth()+1,1,12))month=first(plus(selected,3));
+ render()
+}
+$('prevMonth').onclick=()=>moveMonth(-1);$('nextMonth').onclick=()=>moveMonth(1);
+$('prevWeek').onclick=()=>moveWeek(-1);$('nextWeek').onclick=()=>moveWeek(1);
+$('today').onclick=()=>{now=plus(new Date(),0);month=first(now);selected=sunday(now);render()};
+function replaceEntry(key,entry,msg){
+ const old=data.entries[key];
+ if(entry)data.entries[key]=entry;else delete data.entries[key];
+ save();render();
+ notify(msg,()=>{if(old)data.entries[key]=old;else delete data.entries[key]})
+}
+function readShift(){return {hours:+$('work').value,extra:+$('extra').value,flat:+$('flat').value}}
+function previewShift(){
+ const e=readShift(),date=dateFor(editKey);
+ const day=calc(selected,{...data.entries,[editKey]:e},data.settings).days[date.getDay()];
+ write('titleInfo',day.hours>0?'Shift '+day.number+' this week. '+(day.premium?'Includes $'+data.settings.add+'/hr premium.':'Base rate applies.'):'Enter hours, or save zero to remove the shift.');
+ write('dayPay','Daily gross   '+money(cash(day.gross))+(day.ot?'  ('+day.ot+' OT hrs)':''))
+}
+$('grid').onclick=e=>{
+ const btn=e.target.closest('button');if(!btn)return;
+ if(btn.dataset.start){selected=dateFor(btn.dataset.start);render();return}
+ const key=btn.dataset.key;if(!key)return;
+ const date=dateFor(key);selected=sunday(date);
+ const old=data.entries[key];
+ if(!old){replaceEntry(key,{hours:12,flat:0,extra:0},short(date)+' · 12 hours added');$('day-'+key)?.focus({preventScroll:true});return}
+ render();editKey=key;write('shiftTitle',friendly(date));
+ $('work').value=old.hours;$('extra').value=old.extra||'';$('flat').value=old.flat||'';
+ $('snack').hidden=true;previewShift();$('edit').showModal();$('work').select()
+};
+$('shiftForm').oninput=previewShift;
+$('shiftForm').onsubmit=e=>{e.preventDefault();const draft=readShift();$('edit').close();replaceEntry(editKey,draft.hours?draft:null,draft.hours?'Shift updated':'Shift removed')};
+$('remove').onclick=()=>{$('edit').close();replaceEntry(editKey,null,'Shift removed')};
+function fillSettings(c){for(const k in defaults)$(k).value=c[k]}
+$('openSettings').onclick=()=>{fillSettings(data.settings);$('settings').showModal()};
+$('defaults').onclick=()=>fillSettings(defaults);
+$('rateForm').onsubmit=e=>{
+ e.preventDefault();
+ for(const k in defaults)data.settings[k]=k==='cut'?$(k).value:+$(k).value;
+ $('settings').close();save();render();notify('Pay settings saved');
+};
+$('clearWeek').onclick=()=>{write('clearText','Remove all shifts and incentives for '+title(selected)+'?');$('clear').showModal()};
+$('confirmClear').onclick=()=>{
+ const old={};
+ for(const d of totals.days)if(data.entries[d.key]){old[d.key]=data.entries[d.key];delete data.entries[d.key]}
+ $('clear').close();save();render();notify('Week cleared',()=>Object.assign(data.entries,old))
+};
+document.querySelectorAll('[data-close]').forEach(btn=>btn.onclick=()=>btn.closest('dialog').close());
+const shareUrl=location.origin+location.pathname;
+$('openShare').onclick=()=>{$('url').value=shareUrl;$('native').hidden=!navigator.share;write('copy','Copy link');$('share').showModal()};
+$('native').onclick=async()=>{try{await navigator.share({title:'ShiftPay',url:shareUrl});$('share').close()}catch{}};
+$('url').onclick=()=>$('url').select();
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(shareUrl);write('copy','Link copied')}catch{$('url').select();write('copy',document.execCommand('copy')?'Link copied':'Select and copy the link')}};
+render();
+</script>
+</body></html>
